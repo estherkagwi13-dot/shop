@@ -170,8 +170,32 @@ SELECT p.productId,p.productName,p.productDesc,c.categoryName AS category
 FROM products AS p --1table
 JOIN categories AS c ON c.categoryName=p.productName;
 
+--REVIEWS DATA *START DEBUGGING *
+SELECT * FROM reviews;
+INSERT INTO reviews (userId, productId, rating, comment) VALUES
+((SELECT userId FROM users WHERE userName = 'Mary'),
+ (SELECT productId FROM products WHERE productName = 'Cotton Polo Shirt'),
+ 5, 'Very soft cotton and fits true to size even after washing.'),
 
+((SELECT userId FROM users WHERE userName = 'Amie'),
+ (SELECT productId FROM products WHERE productName = 'Canvas Low-Top Sneakers'),
+ 4, 'Comfortable for daily walking, though the white sole needs frequent wiping.'),
 
+((SELECT userId FROM users WHERE userName = 'Mary'),
+ (SELECT productId FROM products WHERE productName = 'Classic Leather Watch'),
+ 5, 'Clean minimalist dial and the leather strap feels sturdy and classy.'),
+
+((SELECT userId FROM users WHERE userName = 'Stacy'),
+ (SELECT productId FROM products WHERE productName = 'Slim Fit Denim Jeans'),
+ 3, 'Good stretch denim, but runs slightly tight around the waist.'),
+
+((SELECT userId FROM users WHERE userName = 'Ann'),
+ (SELECT productId FROM products WHERE productName = 'Leather Dress Loafers'),
+ 5, 'Look sharp with formal trousers and didn''t hurt my feet on day one.'),
+
+((SELECT userId FROM users WHERE userName = 'Grace'),
+ (SELECT productId FROM products WHERE productName = 'Everyday Canvas Backpack'),
+ 4, 'Plenty of room for my laptop and charger; zippers feel solid.');
 
 
 
