@@ -145,7 +145,9 @@ INSERT INTO products (productName, price, productDesc, categoryId, userId, stock
 
 ('Leather Loafers', 5500, 'Handcrafted slip-on formal dress shoes in dark tan',
 'ff79a247-208b-4c58-9435-1fc8ce1c1d42','d299a8e1-beb5-480f-8e10-e271942676e3', 12);
-
+UPDATE products
+SET productName='Slim Fit Trousers'
+WHERE productName='Slim Fit  Trousers';
 
 --ORDERS DATA
 SELECT * FROM orders;
@@ -157,6 +159,7 @@ INSERT INTO orders(userId,status,totalAmount) VALUES
 ('704dce5b-e1e6-4372-8bf1-8c165780ac48','paid',2000),--stacy
 ('4429bbad-d794-4839-9f65-61ba7590bd15','cancelled',5000); --Ann
 
+DELETE FROM orders WHERE orderId='c031e55c-c1f1-44d3-a918-5ca0ceffaf3c';
 --ORDER ITEMS DATA--undone--
 SELECT * FROM order_items;
 SELECT * FROM users;
@@ -165,16 +168,65 @@ SELECT * FROM products WHERE price>=4000;
 SELECT * FROM users WHERE role='buyer';
 SELECT * FROM orders WHERE status='pending';
 
+INSERT INTO order_items(orderId,productId,quantity,priceAtPurchase)VALUES
+-- Order 1 (Mary, delivered, 4500): 4500
+((SELECT orderId FROM orders WHERE totalAmount = 4500 AND status = 'delivered' LIMIT 1),
+(SELECT productId FROM products WHERE productName = 'Minimalist Leather Watch' LIMIT 1),
+1, 4500),
+ ------
+
+INSERT INTO order_items (orderId, productId, quantity, priceAtPurchase)
+SELECT o.orderId, p.productId, v.qty, p.price
+FROM (VALUES
+    ('Mary',  4500, 'Minimalist Leather Watch', 1),
+    ('Amie',  6000, 'Slim Fit Trousers',        1),
+    ('Amie',  6000, 'Canvas Low-Top Sneakers',  1),
+    ('Stacy', 3500, 'Fleece Hoodie',            1),
+    ('Stacy', 2400, 'Classic T-Shirt',          2),
+    ('Ann',   5000, 'Classic T-Shirt',          1),
+    ('Ann',   5000, 'Laptop Backpack',          1)
+) AS v(userName, orderTotal, productName, qty)
+JOIN users    u ON u.userName    = v.userName
+JOIN orders   o ON o.userId      = u.userId AND o.totalAmount = v.orderTotal
+JOIN products p ON p.productName = v.productName;
+
+
+
 --inner join 2 tables--
 SELECT p.productId,p.productName,p.productDesc,c.categoryName AS category 
 FROM products AS p --1table
 JOIN categories AS c ON c.categoryName=p.productName;
 
---REVIEWS DATA *START DEBUGGING *
-SELECT * FROM reviews;
-INSERT INTO reviews (userId, productId, rating, comment) VALUES
+--PAYMENTS DATA
+INSERT INTO payments (orderId, userId, amount, paymentMethod, paymentStatus, paidAt)
+SELECT
+    o.orderId,
+    o.userId,
+    o.totalAmount,
+    CASE u.userName
+        WHEN 'Mary'  THEN 'M-Pesa'
+        WHEN 'Amie'  THEN 'Credit Card'
+        WHEN 'Stacy' THEN 'M-Pesa'
+        ELSE 'Credit Card'
+    END,
+    CASE o.status
+        WHEN 'delivered' THEN 'completed'
+        WHEN 'paid'      THEN 'completed'
+        WHEN 'pending'   THEN 'pending'
+        WHEN 'cancelled' THEN 'refunded'
+        ELSE 'pending'
+    END,
+    CASE WHEN o.status = 'pending' THEN NULL
+         ELSE o.orderDate + INTERVAL '10 minutes'
+    END
+FROM orders o
+JOIN users u ON u.userId = o.userId;
+
+
+--REVIEWS DATA 
+ INSERT INTO reviews (userId, productId, rating, comment) VALUES
 ((SELECT userId FROM users WHERE userName = 'Mary'),
- (SELECT productId FROM products WHERE productName = 'Cotton Polo Shirt'),
+ (SELECT productId FROM products WHERE productName = 'Classic T-Shirt'),
  5, 'Very soft cotton and fits true to size even after washing.'),
 
 ((SELECT userId FROM users WHERE userName = 'Amie'),
@@ -182,22 +234,33 @@ INSERT INTO reviews (userId, productId, rating, comment) VALUES
  4, 'Comfortable for daily walking, though the white sole needs frequent wiping.'),
 
 ((SELECT userId FROM users WHERE userName = 'Mary'),
- (SELECT productId FROM products WHERE productName = 'Classic Leather Watch'),
+ (SELECT productId FROM products WHERE productName = 'Minimalist Leather Watch'),
  5, 'Clean minimalist dial and the leather strap feels sturdy and classy.'),
 
 ((SELECT userId FROM users WHERE userName = 'Stacy'),
- (SELECT productId FROM products WHERE productName = 'Slim Fit Denim Jeans'),
- 3, 'Good stretch denim, but runs slightly tight around the waist.'),
+ (SELECT productId FROM products WHERE productName = 'Slim Fit Trousers'),
+ 3, 'Good stretch fabric, but runs slightly tight around the waist.'),
 
 ((SELECT userId FROM users WHERE userName = 'Ann'),
- (SELECT productId FROM products WHERE productName = 'Leather Dress Loafers'),
+ (SELECT productId FROM products WHERE productName = 'Leather Loafers'),
  5, 'Look sharp with formal trousers and didn''t hurt my feet on day one.'),
 
-((SELECT userId FROM users WHERE userName = 'Grace'),
- (SELECT productId FROM products WHERE productName = 'Everyday Canvas Backpack'),
- 4, 'Plenty of room for my laptop and charger; zippers feel solid.');
+((SELECT userId FROM users WHERE userName = 'Amie'),
+ (SELECT productId FROM products WHERE productName = 'Laptop Backpack'),
+ 4, 'Plenty of room for my laptop and charger; zippers feel solid.'),
 
+((SELECT userId FROM users WHERE userName = 'Stacy'),
+ (SELECT productId FROM products WHERE productName = 'Fleece Hoodie'),
+ 4, 'Warm and heavy, perfect for cold mornings.');
 
+--SELECT * FROM categories;
+SELECT * FROM order_items;
+--SELECT * FROM orders;
+SELECT * FROM payments;
+--SELECT * FROM products;
+--SELECT * FROM reviews;
+--SELECT * FROM users;
+--DELETE FROM order_items;
 
 
 
