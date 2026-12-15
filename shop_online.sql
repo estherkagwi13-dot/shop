@@ -83,6 +83,9 @@ CREATE TABLE reviews (
 
 --USERS DATA
 SELECT * FROM users;
+SELECT username, password FROM users;
+SELECT username, password, password LIKE '$2b$%' AS is_hashed FROM users;
+SELECT username, password, password LIKE '$2b$%' AS is_hashed FROM users ORDER BY username;
 ALTER TABLE users
 ADD COLUMN fullName VARCHAR(20),
 ADD COLUMN role VARCHAR(20);
@@ -94,7 +97,9 @@ INSERT INTO users(userName,email,fullName,role)VALUES
 ('Stacy','stacy@gmail.com','Stacy Wanjiru','buyer'),
 ('Mary','mary@gmail.com','Mary Celes','buyer'),
 ('Amie','amie@gmail.com','Amie Mwende','buyer');
-
+ALTER TABLE users 
+ADD COLUMN password VARCHAR (255);
+INSER
 --CATEGORIES
 --main category
 SELECT * FROM categories;
@@ -257,10 +262,19 @@ JOIN users u ON u.userId = o.userId;
 SELECT * FROM order_items;
 --SELECT * FROM orders;
 SELECT * FROM payments;
---SELECT * FROM products;
---SELECT * FROM reviews;
---SELECT * FROM users;
+SELECT * FROM products;
+SELECT * FROM reviews;
+SELECT * FROM users;
 --DELETE FROM order_items;
+
+CREATE TABLE users_backup AS SELECT * FROM users;
+SELECT username,password  FROM users_backup; 
+DROP TABLE users_backup;
+
+SELECT u.username, COUNT (o.*) AS orders 
+FROM users u 
+LEFT JOIN orders o ON o.userid=u.userid
+GROUP BY u.username;
 
 
 
