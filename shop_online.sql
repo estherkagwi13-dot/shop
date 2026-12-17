@@ -81,6 +81,25 @@ CREATE TABLE reviews (
     FOREIGN KEY (userId) REFERENCES users(userId)
 );
 
+--CART TABLE
+CREATE TABLE cart (
+    cartId UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    userId UUID UNIQUE NOT NULL,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+);
+--CART_ITEMS TABLE
+CREATE TABLE cart_items (
+    cartItemId UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    cartId UUID NOT NULL,
+    productId UUID NOT NULL,
+    quantity INT NOT NULL CHECK (quantity > 0),
+    addedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (cartId) REFERENCES cart(cartId) ON DELETE CASCADE,
+    FOREIGN KEY (productId) REFERENCES products(productId) ON DELETE CASCADE,
+    UNIQUE (cartId, productId)
+);
 --USERS DATA
 SELECT * FROM users;
 SELECT username, password FROM users;
@@ -258,7 +277,7 @@ JOIN users u ON u.userId = o.userId;
  (SELECT productId FROM products WHERE productName = 'Fleece Hoodie'),
  4, 'Warm and heavy, perfect for cold mornings.');
 
---SELECT * FROM categories;
+SELECT * FROM categories;
 SELECT * FROM order_items;
 --SELECT * FROM orders;
 SELECT * FROM payments;
@@ -266,6 +285,7 @@ SELECT * FROM products;
 SELECT * FROM reviews;
 SELECT * FROM users;
 --DELETE FROM order_items;
+SELECT * FROM cart;
 
 CREATE TABLE users_backup AS SELECT * FROM users;
 SELECT username,password  FROM users_backup; 
